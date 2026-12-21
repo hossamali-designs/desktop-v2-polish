@@ -292,6 +292,24 @@
       }
     });
     panel.appendChild(b);
+
+    /* the contact panel is drawn inside a scaled wrapper, so a 48px control
+       would render larger than 48 screen pixels; size it against the scale
+       that is actually in force so it reads as 48x48 with a 28px inset */
+    function fit() {
+      var r = b.getBoundingClientRect();
+      var cssW = parseFloat(getComputedStyle(b).width) || 48;
+      var s = cssW ? r.width / cssW : 1;
+      if (!s || Math.abs(s - 1) < 0.01) return;
+      b.style.width = Math.round(48 / s) + 'px';
+      b.style.height = Math.round(48 / s) + 'px';
+      b.style.right = Math.round(28 / s) + 'px';
+      b.style.bottom = Math.round(28 / s) + 'px';
+      var svg = b.querySelector('svg');
+      if (svg) { svg.style.width = Math.round(20 / s) + 'px'; svg.style.height = Math.round(20 / s) + 'px'; }
+    }
+    requestAnimationFrame(fit);
+    window.addEventListener('resize', function () { setTimeout(fit, 120); });
   }
 
   /* ==========================================================================
