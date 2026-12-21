@@ -273,7 +273,9 @@
   var ARROW_UP = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19V6M6.4 11.2 12 5.6l5.6 5.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
   function backToTop() {
-    var panel = $('.pf-c2-panel') || $('#contact');
+    /* the section, not the panel: the panel runs past the section's bottom edge,
+       so anchoring to the section keeps the control on screen when Contact snaps in */
+    var panel = $('#contact') || $('.pf-c2-panel');
     if (!panel || panel.dataset.pfTop === '1') return;
     panel.dataset.pfTop = '1';
 

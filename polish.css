@@ -114,6 +114,7 @@
    C3b · Back to top: dedicated control, bottom-right of the Contact panel
    48x48, circular, black with a thin red border, red arrow that lifts on hover.
    ------------------------------------------------------------------------- */
+section#contact { position: relative; }
 .pf-c2-panel { position: relative; }
 
 .pf-top-btn {
