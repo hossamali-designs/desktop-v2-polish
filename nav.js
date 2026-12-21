@@ -361,6 +361,16 @@
     }
 
     var cards=[].slice.call(grid.querySelectorAll('.pf-work-card'));
+    /* Dec 22 2026: he took Matrix Cola out of the collection, so the grid holds
+       twelve projects and the third page disappears with it. The card's reveal
+       wrapper goes too, or an empty grid cell would keep its slot. */
+    cards=cards.filter(function(c){
+      var nm=c.querySelector('.pf-work-name');
+      if(!nm||!/^matrix\s*cola$/i.test(nm.textContent.replace(/\s+/g,' ').trim())) return true;
+      var wrap=c.closest('.pf-reveal')||c;
+      if(wrap.parentNode) wrap.parentNode.removeChild(wrap);
+      return false;
+    });
     for(var i=0;i<cards.length;i++){
       var c=cards[i];
       var iw=c.querySelector('.pf-work-imgwrap');
@@ -940,15 +950,10 @@ if(!buildContact2()){ var _cn=0; var _civ=setInterval(function(){ if(buildContac
         img.style.width='calc(1920px / var(--pfz))';
         img.style.height='calc(1080px / var(--pfz))';
       }
-      /* his background as a window-wide layer, because the artboard is letterboxed */
-      var root=document.getElementById('root');
-      if(root){
-        var bg=document.getElementById('pf-aboutbg');
-        if(!bg){ bg=document.createElement('div'); bg.id='pf-aboutbg'; bg.setAttribute('aria-hidden','true'); root.insertBefore(bg,root.firstChild); }
-        var rr=root.getBoundingClientRect();
-        bg.style.setProperty('top',(r.top-rr.top+root.scrollTop).toFixed(1)+'px','important');
-        bg.style.setProperty('height',r.height.toFixed(1)+'px','important');
-      }
+      /* Dec 22 2026: he removed the red-arcs background layer, so it is no longer
+         created here; the portrait layer and the quote keep their own positions */
+      var staleBg=document.getElementById('pf-aboutbg');
+      if(staleBg&&staleBg.parentNode) staleBg.parentNode.removeChild(staleBg);
       var motto=sec.querySelector('.pf-about-motto');
       if(motto&&motto.offsetParent){
         var pr=motto.offsetParent.getBoundingClientRect();

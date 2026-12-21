@@ -119,83 +119,36 @@
      wrapper (pause / resume / isPlaying / isTaken). This block only adds the
      control and the hover/focus behaviour.
      ========================================================================== */
-  var PLAY = '<svg viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2.5 1.2 10 6l-7.5 4.8z" fill="currentColor"/></svg>';
-  var PAUSE = '<svg viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2.6 1.4h2.3v9.2H2.6zM7.1 1.4h2.3v9.2H7.1z" fill="currentColor"/></svg>';
-
-  function carouselControls() {
+  function carouselPause() {
     var cav = $('#work .pf-cav');
-    if (!cav || !cav.__cav || cav.dataset.pfControls === '1') return;
-    var dots = cav.querySelector('.pf-cav-dots');
-    if (!dots) return;
-    cav.dataset.pfControls = '1';
+    if (!cav || !cav.__cav || cav.dataset.pfPause === '1') return;
+    cav.dataset.pfPause = '1';
 
     var api = cav.__cav;
     cav.setAttribute('role', 'group');
     cav.setAttribute('aria-roledescription', 'carousel');
     cav.setAttribute('aria-label', 'Cavilo campaign images');
 
-    var btn = el('button', 'pf-cav-play');
-    btn.type = 'button';
-    dots.appendChild(btn);
+    /* the show holds while the pointer or the keyboard is inside it and picks up
+       again on the way out, unless the visitor already took it over manually */
+    cav.addEventListener('pointerenter', function () { if (api.isPlaying()) api.pause(); });
+    cav.addEventListener('pointerleave', function () { if (!api.isTaken()) api.resume(); });
+    cav.addEventListener('focusin', function () { if (api.isPlaying()) api.pause(); });
+    cav.addEventListener('focusout', function (e) {
+      if (!cav.contains(e.relatedTarget) && !api.isTaken()) api.resume();
+    });
 
-    /* "wanted" is the visitor's intent for automatic movement; the pointer or
-       the keyboard being inside the carousel holds it without changing that
-       intent, so the button keeps meaning the same thing under the cursor. */
-    var wanted = true;
-    var held = false;
-
-    function paint() {
-      btn.innerHTML = wanted ? PAUSE : PLAY;
-      btn.setAttribute('aria-label', wanted ? 'Pause automatic slide show' : 'Play automatic slide show');
-      btn.setAttribute('aria-pressed', wanted ? 'false' : 'true');
-      var list = $$('.pf-cav-dot', dots);
-      for (var i = 0; i < list.length; i++) {
-        if (list[i].classList.contains('on')) list[i].setAttribute('aria-current', 'true');
-        else list[i].removeAttribute('aria-current');
+    /* the dots keep reporting which panel is showing */
+    function mark() {
+      var dots = $$('.pf-cav-dot', cav);
+      for (var i = 0; i < dots.length; i++) {
+        if (dots[i].classList.contains('on')) dots[i].setAttribute('aria-current', 'true');
+        else dots[i].removeAttribute('aria-current');
       }
     }
-
-    btn.addEventListener('click', function () {
-      wanted = !wanted;
-      if (wanted) api.resume(); else api.pause();
-      paint();
-    });
-
-    function hold() {
-      held = true;
-      if (wanted && api.isPlaying()) api.pause();
-      paint();
-    }
-    function release() {
-      held = false;
-      if (wanted && !api.isTaken()) api.resume();
-      paint();
-    }
-    cav.addEventListener('pointerenter', hold);
-    cav.addEventListener('pointerleave', release);
-    cav.addEventListener('focusin', hold);
-    cav.addEventListener('focusout', function (e) {
-      if (!cav.contains(e.relatedTarget)) release();
-    });
-
-    /* touching the carousel takes over from the automatic movement for good,
-       exactly as it did before this control existed, so the button offers to
-       start the show again rather than claiming it is still running */
-    cav.addEventListener('pointerdown', function () {
-      wanted = false;
-      setTimeout(paint, 0);
-    }, true);
-
-    paint();
-    /* the show only arms once the section is in front of the visitor, so the
-       label is refreshed when that happens */
-    if (window.IntersectionObserver) {
-      var io = new IntersectionObserver(function (es) {
-        for (var i = 0; i < es.length; i++) if (es[i].isIntersecting) { setTimeout(paint, 2600); }
-      }, { threshold: 0.2 });
-      io.observe(cav);
-    }
-    window.addEventListener('resize', paint);
+    cav.addEventListener('click', function () { setTimeout(mark, 30); });
+    mark();
+    var n = 0, iv = setInterval(function () { mark(); if (++n > 8) clearInterval(iv); }, 500);
   }
 
   /* ==========================================================================
@@ -266,64 +219,14 @@
   }
 
   /* ==========================================================================
-     C3b · Back to top: a dedicated button at the bottom-right of Contact
-     The inline text link beside the credit is gone; this is its own control,
-     48x48, inset 28px from the panel's right and bottom edges.
-     ========================================================================== */
-  var ARROW_UP = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19V6M6.4 11.2 12 5.6l5.6 5.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-
-  function backToTop() {
-    /* the section, not the panel: the panel runs past the section's bottom edge,
-       so anchoring to the section keeps the control on screen when Contact snaps in */
-    var panel = $('#contact') || $('.pf-c2-panel');
-    if (!panel || panel.dataset.pfTop === '1') return;
-    panel.dataset.pfTop = '1';
-
-    var b = el('button', 'pf-top-btn');
-    b.type = 'button';
-    b.setAttribute('aria-label', 'Back to top');
-    b.setAttribute('title', 'Back to top');
-    b.innerHTML = ARROW_UP;
-    b.addEventListener('click', function () {
-      var hero = document.getElementById('hero');
-      if (!hero) return;
-      hero.scrollIntoView({ behavior: RM.matches ? 'auto' : 'smooth', block: 'start' });
-      var h = document.querySelector('.pf-nav-link[href="#hero"]');
-      if (h) {
-        $$('.pf-nav-link').forEach(function (a) { a.classList.toggle('is-active', a === h); });
-      }
-    });
-    panel.appendChild(b);
-
-    /* the contact panel is drawn inside a scaled wrapper, so a 48px control
-       would render larger than 48 screen pixels; size it against the scale
-       that is actually in force so it reads as 48x48 with a 28px inset */
-    function fit() {
-      var r = b.getBoundingClientRect();
-      var cssW = parseFloat(getComputedStyle(b).width) || 48;
-      var s = cssW ? r.width / cssW : 1;
-      if (!s || Math.abs(s - 1) < 0.01) return;
-      b.style.width = Math.round(48 / s) + 'px';
-      b.style.height = Math.round(48 / s) + 'px';
-      b.style.right = Math.round(28 / s) + 'px';
-      b.style.bottom = Math.round(28 / s) + 'px';
-      var svg = b.querySelector('svg');
-      if (svg) { svg.style.width = Math.round(20 / s) + 'px'; svg.style.height = Math.round(20 / s) + 'px'; }
-    }
-    requestAnimationFrame(fit);
-    window.addEventListener('resize', function () { setTimeout(fit, 120); });
-  }
-
-  /* ==========================================================================
      apply: the patches that need the app to have rendered
      ========================================================================== */
   function apply() {
     focusableScroller();
     preloaderDecorative();
-    carouselControls();
+    carouselPause();
     contactGate();
     footer();
-    backToTop();
   }
 
   var n = 0;
