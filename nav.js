@@ -402,9 +402,9 @@
       if(dreemFit&&bothWrap.parentNode){
         bothWrap.parentNode.insertBefore(newCard(dreemFit,{
           name:'Dreem',
-          img:'./assets/6G6LA2GF.webp',
-          desc:'Pancake mix campaign',
-          alt:'Dreem pancake mix campaign visual'
+          img:'./assets/ZPM7ZP2W.webp',
+          desc:'Muffin mix campaign',
+          alt:'Dreem muffin mix campaign visual'
         }),bothWrap);
       }
     }
