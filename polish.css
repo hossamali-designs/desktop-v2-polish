@@ -149,3 +149,47 @@ section#contact { position: relative; }
 .pf-top-btn:hover svg,
 .pf-top-btn:focus-visible svg { transform: translateY(-2px); }
 .pf-top-btn:active { transform: scale(.96); }
+
+/* ---------------------------------------------------------------------------
+   C4 · About: editorial two-column composition
+   Left ~40% keeps his portrait layer and the quote under it; the right column
+   (bio + work experience) now runs to the page's right gutter instead of
+   stopping at 1331px and leaving 590px empty. His artwork, its lighting and
+   the section height are untouched.
+   ------------------------------------------------------------------------- */
+
+/* right column: from the heading's own left edge out to a 72px right gutter
+   (691 -> 1848 = 60% of the artboard, against a 36% portrait column) */
+#about .pf-about { width: 1157px; max-width: 1157px; }
+
+/* biography: a wider measure than the old 640px, still inside a readable
+   line length; the copy itself is unchanged */
+#about .pf-about .file-text { max-width: none; }
+#about .pf-about .file-p { max-width: 76ch; }
+
+/* work experience: the full column width, so the dates sit on the far right */
+#about .file-rows { width: 100%; }
+#about .file-row { width: 100%; }
+#about .file-row-body { width: 100%; }
+
+/* a hairline between entries, clear of the timeline dots */
+#about .file-row + .file-row .file-row-body {
+  border-top: 1px solid rgba(255, 255, 255, .07);
+  padding-top: 14px;
+}
+
+/* the portrait itself: a touch more presence, anchored on the subject so the
+   rest of the section (and his baked lighting) does not move */
+#about .pf-about-photo {
+  transform: scale(1.06);
+  transform-origin: 20% 49%;
+}
+
+/* the section heading is drawn by this element's pseudo-elements; bring it to
+   the same 60px main-heading size as the other sections */
+#about .file-group-heading { width: auto; }
+#about .file-group-heading::before,
+#about .file-group-heading::after {
+  font-size: 60px;
+  line-height: 63px;
+}
