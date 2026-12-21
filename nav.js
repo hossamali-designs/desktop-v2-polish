@@ -360,6 +360,69 @@
       else document.querySelector('.pf').appendChild(wrap);
     }
 
+    /* ---- Dec 22 2026: two content changes, made before anything counts the
+       collection. Dreem and Dreem Fit are separate cards now, and Care joins
+       the Cavilo cards. The compiled build only knows the projects it shipped
+       with, so a new card forwards its click to the project that holds its
+       work: the Dreem set for the two Dreem cards, the Cavilo gallery for Care. */
+    function cardNamed(re){
+      var found=null;
+      [].slice.call(grid.querySelectorAll('.pf-work-card')).forEach(function(c){
+        var n=c.querySelector('.pf-work-name');
+        if(n&&re.test(n.textContent.replace(/\s+/g,' ').trim())) found=c;
+      });
+      return found;
+    }
+    function newCard(src,opt){
+      var b=src.cloneNode(true);
+      b.removeAttribute('data-pfcard');
+      b.setAttribute('aria-label','Open '+opt.name+' project');
+      var nm=b.querySelector('.pf-work-name'); if(nm) nm.textContent=opt.name;
+      var tg=b.querySelector('.pf-work-tag'); if(tg&&opt.tag) tg.textContent=opt.tag;
+      var ds=b.querySelector('.pf-work-desc'); if(ds&&opt.desc) ds.textContent=opt.desc;
+      var im=b.querySelector('img');
+      if(im&&opt.img){ im.removeAttribute('srcset'); im.setAttribute('src',opt.img); im.setAttribute('loading','lazy'); }
+      if(im&&opt.alt) im.setAttribute('alt',opt.alt);
+      var vw=b.querySelector('.pf-work-view'); if(vw) vw.textContent='View Project \u2197';
+      b.addEventListener('click',function(e){ e.preventDefault(); e.stopPropagation(); src.click(); });
+      var wrap=document.createElement('div');
+      wrap.className='pf-reveal pf-in';
+      wrap.style.transitionDelay='0ms';
+      wrap.appendChild(b);
+      return wrap;
+    }
+
+    var both=cardNamed(/^Dreem\s*&\s*Dreem Fit$/);
+    if(both&&!cardNamed(/^Dreem$/)){
+      var bothWrap=both.closest('.pf-reveal')||both;
+      var bothName=both.querySelector('.pf-work-name'); if(bothName) bothName.textContent='Dreem Fit';
+      both.setAttribute('aria-label','Open Dreem Fit project');
+      var bothDesc=both.querySelector('.pf-work-desc'); if(bothDesc) bothDesc.textContent='Fit pancake mix campaign';
+      var dreemFit=cardNamed(/^Dreem Fit$/);
+      if(dreemFit&&bothWrap.parentNode){
+        bothWrap.parentNode.insertBefore(newCard(dreemFit,{
+          name:'Dreem',
+          img:'./assets/6G6LA2GF.webp',
+          desc:'Pancake mix campaign',
+          alt:'Dreem pancake mix campaign visual'
+        }),bothWrap);
+      }
+    }
+
+    if(!cardNamed(/^Care$/)&&cardNamed(/^Glow$/)){
+      var glow=cardNamed(/^Glow$/);
+      var glowWrap=glow.closest('.pf-reveal')||glow;
+      if(glowWrap.parentNode){
+        glowWrap.parentNode.insertBefore(newCard(glow,{
+          name:'Care',
+          img:'./assets/opt/sw-care-radiance.webp',
+          tag:'Advertising Campaigns \u00b7 Product Visuals',
+          desc:'Body care campaign, Cavilo',
+          alt:'Care body care campaign visual'
+        }),glowWrap.nextSibling);
+      }
+    }
+
     var cards=[].slice.call(grid.querySelectorAll('.pf-work-card'));
     /* Dec 22 2026: he took Matrix Cola out of the collection, so the grid holds
        twelve projects and the third page disappears with it. The card's reveal
