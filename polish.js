@@ -246,35 +246,6 @@
   }
 
   /* ==========================================================================
-     B6 · Hero CTAs are links
-     "Explore My Work" and "Start a Project" move the visitor to another part
-     of the page, so they are anchors; the visual classes and the data
-     attributes stay exactly as they were.
-     ========================================================================== */
-  function heroCtas() {
-    var acts = $('.pf-hero-actions');
-    if (!acts) return;
-    var pairs = [
-      ['.pf-btn-primary', '#work'],
-      ['.pf-btn-ghost', '#contact']
-    ];
-    pairs.forEach(function (p) {
-      var b = acts.querySelector('button' + p[0]);
-      if (!b) return;
-      var a = document.createElement('a');
-      for (var i = 0; i < b.attributes.length; i++) {
-        var at = b.attributes[i];
-        if (at.name === 'type') continue;
-        a.setAttribute(at.name, at.value);
-      }
-      a.setAttribute('href', p[1]);
-      a.setAttribute('data-pf-anchor', '1');
-      a.innerHTML = b.innerHTML;
-      b.parentNode.replaceChild(a, b);
-    });
-  }
-
-  /* ==========================================================================
      C3 · Footer: the date follows the calendar, plus a way back to the top
      ========================================================================== */
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
@@ -289,15 +260,38 @@
     var stamp = MONTHS[now.getMonth()] + ' ' + now.getFullYear();
     var text = f.textContent.replace(/\s+/g, ' ').trim();
     /* swap only the trailing "Month YYYY." stamp, keep the sentence around it */
-    var next = /([A-Z][a-z]+)\s+(\d{4})\.?\s*$/.test(text)
+    f.textContent = /([A-Z][a-z]+)\s+(\d{4})\.?\s*$/.test(text)
       ? text.replace(/([A-Z][a-z]+)\s+(\d{4})\.?\s*$/, stamp + '.')
       : text + ' ' + stamp + '.';
-    f.textContent = next;
+  }
 
-    var back = el('a', 'pf-backtop');
-    back.href = '#hero';
-    back.innerHTML = 'Back to top<svg viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M6 10V2M2.6 5.4 6 2l3.4 3.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-    f.appendChild(back);
+  /* ==========================================================================
+     C3b · Back to top: a dedicated button at the bottom-right of Contact
+     The inline text link beside the credit is gone; this is its own control,
+     48x48, inset 28px from the panel's right and bottom edges.
+     ========================================================================== */
+  var ARROW_UP = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19V6M6.4 11.2 12 5.6l5.6 5.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+  function backToTop() {
+    var panel = $('.pf-c2-panel') || $('#contact');
+    if (!panel || panel.dataset.pfTop === '1') return;
+    panel.dataset.pfTop = '1';
+
+    var b = el('button', 'pf-top-btn');
+    b.type = 'button';
+    b.setAttribute('aria-label', 'Back to top');
+    b.setAttribute('title', 'Back to top');
+    b.innerHTML = ARROW_UP;
+    b.addEventListener('click', function () {
+      var hero = document.getElementById('hero');
+      if (!hero) return;
+      hero.scrollIntoView({ behavior: RM.matches ? 'auto' : 'smooth', block: 'start' });
+      var h = document.querySelector('.pf-nav-link[href="#hero"]');
+      if (h) {
+        $$('.pf-nav-link').forEach(function (a) { a.classList.toggle('is-active', a === h); });
+      }
+    });
+    panel.appendChild(b);
   }
 
   /* ==========================================================================
@@ -308,8 +302,8 @@
     preloaderDecorative();
     carouselControls();
     contactGate();
-    heroCtas();
     footer();
+    backToTop();
   }
 
   var n = 0;

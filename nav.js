@@ -411,23 +411,23 @@
       for(var i=0;i<swDots.childNodes.length;i++){ swDots.childNodes[i].classList.toggle('on', i===cur); }
     }
     function cellsOf(){ var o=[]; for(var k=0;k<cards.length;k++){ o.push(cards[k].closest('.pf-reveal')||cards[k]); } return o; }
-    /* the projects are split evenly over the pages the count needs (13 over 3
-       pages = 5 / 4 / 4), so every page keeps the grid's two rows, no project
-       is ever shown on two pages, and the page count matches the collection */
-    function pageRanges(){
-      var n=cards.length, pages=Math.max(1,Math.ceil(n/perPage));
-      var base=Math.floor(n/pages), extra=n-base*pages, out=[], at=0;
-      for(var i=0;i<pages;i++){ var size=base+(i<extra?1:0); out.push([at,at+size]); at+=size; }
-      return out;
-    }
     function applyPage(){
-      var ranges=pageRanges();
-      var at=Math.min(nextBtn.__pfpage||0,ranges.length-1);
-      var st=ranges[at][0], en=ranges[at][1];
+      /* the original grid: six projects at a time, in order, the last page shows
+         only what is left - no project is ever shown on two pages */
+      var start=(nextBtn.__pfpage||0)*perPage;
+      var pages=Math.max(1,Math.ceil(cards.length/perPage));
+      if(start>=cards.length) start=Math.max(0,(pages-1)*perPage);
       for(var k=0;k<cards.length;k++){
-        var vis=(k>=st && k<en);
+        var vis=(k>=start && k<start+perPage);
         cards[k].classList.toggle('pf-card-hidden',!vis);
         if(vis){ var rv=cards[k].closest('.pf-reveal'); if(rv) rv.classList.add('pf-in'); }
+      }
+      /* a short last page must not collapse the section: the grid keeps the
+         height of a full two-row page, measured once from the real cards */
+      if(!grid.__pfMinH){
+        var rr=getComputedStyle(grid).gridTemplateRows.split(' ').map(parseFloat).filter(function(v){return v>0;});
+        var gap=parseFloat(getComputedStyle(grid).rowGap)||0;
+        if(rr.length){ grid.__pfMinH=Math.round(rr[0]*2+gap); grid.style.minHeight=grid.__pfMinH+'px'; }
       }
       buildDots();
     }
@@ -508,7 +508,7 @@
         },320);
       },200);
     }
-    if(!nextBtn.__pfpages){ nextBtn.__pfpages=pageRanges().length; nextBtn.__pfpage=0; }
+    if(!nextBtn.__pfpages){ nextBtn.__pfpages=Math.max(1,Math.ceil(cards.length/perPage)); nextBtn.__pfpage=0; }
     function step(dir){
       var n=nextBtn.__pfpages||1;
       nextBtn.__pfpage=((nextBtn.__pfpage||0)+dir+n)%n;
