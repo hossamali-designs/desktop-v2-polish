@@ -152,44 +152,33 @@ section#contact { position: relative; }
 
 /* ---------------------------------------------------------------------------
    C4 · About: editorial two-column composition
-   Left ~40% keeps his portrait layer and the quote under it; the right column
-   (bio + work experience) now runs to the page's right gutter instead of
-   stopping at 1331px and leaving 590px empty. His artwork, its lighting and
-   the section height are untouched.
+   Left ~40% keeps his portrait layer and the quote beneath it. The right column
+   (heading, biography, work experience) now runs out to the page's right gutter
+   instead of stopping at 1331px and leaving 590px empty. His artwork, its red
+   lighting and the section's 1080px height are untouched.
+
+   The build states these rules with heavy selectors and !important, so the
+   overrides below match that weight rather than fighting it with new structure.
    ------------------------------------------------------------------------- */
-
-/* right column: from the heading's own left edge out to a 72px right gutter
-   (691 -> 1848 = 60% of the artboard, against a 36% portrait column) */
-#about .pf-about { width: 1157px; max-width: 1157px; }
-
-/* biography: a wider measure than the old 640px, still inside a readable
-   line length; the copy itself is unchanged */
-#about .pf-about .file-text { max-width: none; }
-#about .pf-about .file-p { max-width: 76ch; }
-
-/* work experience: the full column width, so the dates sit on the far right */
-#about .file-rows { width: 100%; }
-#about .file-row { width: 100%; }
-#about .file-row-body { width: 100%; }
-
-/* a hairline between entries, clear of the timeline dots */
-#about .file-row + .file-row .file-row-body {
-  border-top: 1px solid rgba(255, 255, 255, .07);
-  padding-top: 14px;
+body .pf > section:has(.pf-about-grid) .pf-about {
+  width: calc(1157px / var(--pfz)) !important;   /* 691 -> 1848 = 60% of the artboard */
 }
-
-/* the portrait itself: a touch more presence, anchored on the subject so the
-   rest of the section (and his baked lighting) does not move */
-#about .pf-about-photo {
-  transform: scale(1.06);
-  transform-origin: 20% 49%;
+body .pf > section:has(.pf-about-grid) .file-text .file-p {
+  max-width: calc(700px / var(--pfz)) !important; /* wider measure than 640, still readable */
 }
-
-/* the section heading is drawn by this element's pseudo-elements; bring it to
-   the same 60px main-heading size as the other sections */
-#about .file-group-heading { width: auto; }
-#about .file-group-heading::before,
-#about .file-group-heading::after {
-  font-size: 60px;
-  line-height: 63px;
+body .pf > section:has(.pf-about-grid) .file-rows,
+body .pf > section:has(.pf-about-grid) .file-row {
+  width: calc(1157px / var(--pfz)) !important;   /* dates ride the far right edge */
+}
+body .pf > section:has(.pf-about-grid) .file-row + .file-row .file-row-body {
+  border-top: 1px solid rgba(255, 255, 255, .07) !important;
+  padding-top: calc(14px / var(--pfz)) !important;
+}
+body .pf > section:has(.pf-about-grid) .pf-about-photo {
+  transform: scale(1.06) !important;             /* a touch more presence ... */
+  transform-origin: 20% 49% !important;          /* ... anchored on the subject */
+}
+body .pf > section:has(.pf-about-grid) .file-group-heading::before,
+body .pf > section:has(.pf-about-grid) .file-group-heading::after {
+  font-size: 60px !important;                    /* the Level B size used everywhere else */
 }
