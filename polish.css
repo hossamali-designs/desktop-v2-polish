@@ -1,0 +1,120 @@
+/* ============================================================================
+   Desktop V2 — isolated polish layer (experimental preview, not live)
+   Loaded last so it can adjust the build without touching the compiled bundle.
+   Every numbered block is independent: delete one block to revert that change.
+   Hero and Contact typography are deliberately NOT touched here.
+   ========================================================================== */
+
+/* ---------------------------------------------------------------------------
+   A3 · visible keyboard focus
+   The build had no :focus-visible styling of its own, so keyboard users could
+   not see where they were. One ring, brand red, on every interactive element.
+   ------------------------------------------------------------------------- */
+:where(.pf, .pf-topbar) :is(a, button, [tabindex], input, textarea, select, summary):focus-visible,
+.pf-nav :is(a, button):focus-visible,
+.pf-c2-panel :is(a, button, input, textarea):focus-visible {
+  outline: 2px solid #ff2d3f;
+  outline-offset: 3px;
+}
+#root:focus-visible {
+  outline: 2px solid rgba(255, 45, 63, .7);
+  outline-offset: -3px;
+}
+
+/* ---------------------------------------------------------------------------
+   C1 · typography consistency (sections other than Hero and Contact)
+
+   Role scale in use after this pass (desktop, 1920 artboard):
+     section label / eyebrow   23.04px  .file-group-label
+     sub-section eyebrow       16px     .pf-subhead
+     section heading           60px     .file-group-heading
+     brands lockup heading     40px     (deliberately scaled block, left alone)
+     body / supporting text    18–19px  .file-p, .pf-faq-a-in, .pf-step-detail
+     section intro paragraph   15px     .pf-work-intro, .pf-brands-para
+     card title                26.88px  .pf-work-name
+     card metadata             10.5px / 13.5px  .pf-work-tag / .pf-work-desc
+     footer                    14px     .file-closing
+   Only the four deviations below were changed; everything else already matched.
+   ------------------------------------------------------------------------- */
+
+/* FAQ questions sat on a 20px line-height against a 22px font, so a question
+   that wraps (narrow windows) had its lines touching. 1.3 keeps them apart. */
+.pf-faq-q { line-height: 1.3; }
+
+/* About body text was set at 1.33 leading while every other body paragraph on
+   the page sits at 1.47–1.55. Brought to 1.5. */
+.pf .file-p { line-height: 1.5; }
+
+/* The Selected Work intro paragraph used 1.55 leading; the same role in the
+   brands section uses 1.5. Matched. */
+.pf-work-intro { line-height: 1.5; }
+
+/* The featured Cavilo card was the only card whose title was 24px while the
+   other twelve cards use 26.88px. Matched to the majority. */
+.pf-work-card .pf-work-name,
+.pf-work-featured .pf-work-name { font-size: 26.88px; }
+
+/* ---------------------------------------------------------------------------
+   B1 · Latest Projects carousel: play / pause control
+   Sits with the dots so it reads as part of the existing control row.
+   ------------------------------------------------------------------------- */
+.pf-cav-play {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  margin-left: 10px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, .22);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .04);
+  color: rgba(255, 255, 255, .72);
+  cursor: pointer;
+  transition: color .2s ease, border-color .2s ease, background .2s ease;
+}
+.pf-cav-play:hover,
+.pf-cav-play:focus-visible {
+  color: #fff;
+  border-color: rgba(255, 45, 63, .8);
+  background: rgba(255, 45, 63, .12);
+}
+.pf-cav-play svg { width: 10px; height: 10px; display: block; }
+
+/* ---------------------------------------------------------------------------
+   B5 · Contact step 1: Next Step waits for a choice
+   ------------------------------------------------------------------------- */
+.pf-c2-next[disabled] {
+  opacity: .42;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+/* ---------------------------------------------------------------------------
+   C2 · Brands marquee: stand still when the visitor asked for less motion
+   (the edge fade and the hover pause already exist in the build)
+   ------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .pf-brandtrack { animation: none !important; }
+}
+
+/* ---------------------------------------------------------------------------
+   C3 · Footer: back-to-top control
+   Same line as the credit, same quiet tone, no new block.
+   ------------------------------------------------------------------------- */
+.pf-backtop {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 18px;
+  color: var(--ds-ink-2, rgba(255, 255, 255, .6));
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: color .2s ease, border-color .2s ease;
+}
+.pf-backtop:hover,
+.pf-backtop:focus-visible {
+  color: #fff;
+  border-bottom-color: rgba(255, 45, 63, .9);
+}
+.pf-backtop svg { width: 11px; height: 11px; display: block; }

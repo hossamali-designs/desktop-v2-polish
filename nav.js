@@ -13,7 +13,7 @@
     if(top.querySelector('.pf-nav')) return;
     var nav=document.createElement('nav');
     nav.className='pf-nav'; nav.setAttribute('aria-label','Sections');
-    [['Home','#top'],['Work','#work'],['About','#about'],['Services','#services'],['Process','#process'],['Contact','#contact']].forEach(function(it){
+    [['Home','#hero'],['Work','#work'],['Services','#services'],['Process','#process'],['About','#about'],['FAQ','#faq'],['Contact','#contact']].forEach(function(it){
       var a=document.createElement('a'); a.className='pf-nav-link'; a.href=it[1]; a.textContent=it[0]; nav.appendChild(a);
     });
     var cv=document.createElement('a'); cv.className='pf-nav-cv'; cv.href='./Hossam_Ali_CV.pdf'; cv.setAttribute('download','Hossam_Ali_CV.pdf');
@@ -31,8 +31,9 @@
     if(bar&&!document.getElementById('top')){bar.id='top';}
   }
   function tagIds(){
+    var hero=document.querySelector('.pf-hero'); if(hero&&!hero.id) hero.id='hero';
     var secs=[].slice.call(document.querySelectorAll('.pf > *'));
-    [['services','Skills & Tools'],['process','Creative process'],['about','The person behind the pixels']].forEach(function(p){
+    [['services','Skills & Tools'],['process','Creative process'],['about','The person behind the pixels'],['faq','Questions, answered']].forEach(function(p){
       if(document.getElementById(p[0])) return;
       for(var i=0;i<secs.length;i++){ if((secs[i].textContent||'').slice(0,400).indexOf(p[1])>-1){ secs[i].id=p[0]; return; } }
     });
@@ -171,7 +172,7 @@
     while(e&&e!==document.body){var cs=getComputedStyle(e);if(/(auto|scroll)/.test(cs.overflowY)&&e.scrollHeight>e.clientHeight+4)return e;e=e.parentElement;}
     return null;
   }
-  var ACTIVE=['top','work','about','services','process','contact'];
+  var ACTIVE=['hero','work','services','process','about','faq','contact'];
   function setActive(id){
     var links=document.querySelectorAll('.pf-nav-link');
     for(var i=0;i<links.length;i++){links[i].classList.toggle('is-active',links[i].getAttribute('href')==='#'+id);}
@@ -184,8 +185,8 @@
     /* measure each section inside the scroller's own content, so a sticky header at the
        viewport top cannot win the comparison for the whole page */
     for(var i=0;i<ACTIVE.length;i++){
-      /* #top is the sticky header, whose rect never moves; measure the hero instead */
-      var el=ACTIVE[i]==='top'?document.querySelector('.pf-hero'):document.getElementById(ACTIVE[i]);
+      /* the hero carries the id now, so Home measures the hero itself */
+      var el=document.getElementById(ACTIVE[i]);
       if(!el) continue;
       var t=el.getBoundingClientRect().top-top+st;
       if(t<=line && t>best){ best=t; cur=ACTIVE[i]; }
@@ -202,6 +203,21 @@
       var a=e.target.closest&&e.target.closest('.pf-nav-link');
       if(a&&a.getAttribute('href')&&a.getAttribute('href').charAt(0)==='#'){ setActive(a.getAttribute('href').slice(1)); }
     },true);
+  }
+
+  /* the FAQ accordion changes the page height, so the active link is measured
+     again after every toggle and whenever that section resizes. Without this
+     an expanded answer could leave the nav pointing at the section above it. */
+  function spyAfterLayout(){
+    var faq=document.getElementById('faq');
+    if(!faq||faq.dataset.pfSpy==='1') return;
+    faq.dataset.pfSpy='1';
+    document.addEventListener('click',function(e){
+      if(e.target.closest&&e.target.closest('.pf-faq-q')){
+        setTimeout(followScroll,60); setTimeout(followScroll,320); setTimeout(followScroll,700);
+      }
+    },true);
+    if(window.ResizeObserver){ new ResizeObserver(function(){ followScroll(); }).observe(faq); }
   }
 
   /* hash jumps land before the app has settled, so re-apply the position once it has */
@@ -396,9 +412,11 @@
     }
     function cellsOf(){ var o=[]; for(var k=0;k<cards.length;k++){ o.push(cards[k].closest('.pf-reveal')||cards[k]); } return o; }
     function pageStart(){
+      /* a plain window over the real count: the last page shows only what is
+         left, so no project is ever shown twice and the page count matches
+         the collection (13 projects, 6 per page, pages of 6 / 6 / 1) */
       var s=(nextBtn.__pfpage||0)*perPage;
-      if(s+perPage>cards.length) s=Math.max(0,cards.length-perPage);
-      return s;
+      return Math.max(0,Math.min(s,cards.length-1));
     }
     function applyPage(){
       var st=pageStart();
@@ -523,7 +541,7 @@
       if(/^View Cavilo gallery$/i.test(t)){ btns[i].style.display='none'; btns[i].setAttribute('data-pfdropped','1'); }
     }
   }
-  function apply(){ selectedWork(); workHead(); dropGalleryBtn(); bleed(); tagTop(); brands(); splitEm(); swash(); placeSwash(); followScroll(); var top=document.querySelector('.pf-topbar'); if(top) buildNav(top); tagIds(); heroBits(); kickerBreak(); heroPager(); brandsPager(); }
+  function apply(){ selectedWork(); workHead(); dropGalleryBtn(); bleed(); tagTop(); brands(); splitEm(); swash(); placeSwash(); followScroll(); var top=document.querySelector('.pf-topbar'); if(top) buildNav(top); tagIds(); spyAfterLayout(); heroBits(); kickerBreak(); heroPager(); brandsPager(); }
   var tries=0;
   var iv=setInterval(function(){ apply(); if(++tries>40) clearInterval(iv); },350);
   window.addEventListener('resize',function(){ bleed(); placeSwash(); });
@@ -674,8 +692,10 @@
        starts on page load, so nobody arrives at the hero with the carousel
        already mid-cycle. The arrows work from the first moment and still stop
        the autoplay for good. */
-    function restart(){
+    function restart(force){
       if(taken) return;
+      /* reduced motion: never start by itself; a visitor can still press play */
+      if(!force && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       stopAuto();
       arm=setTimeout(function(){
         arm=null;
@@ -684,6 +704,10 @@
         timer=setInterval(function(){ go(idx+1); },5000);
       },2000);
     }
+    /* the polish layer builds the play/pause control from this API */
+    wrap.__cav={ pause:stopAuto, resume:function(){ taken=false; restart(true); },
+                 isPlaying:function(){ return !taken&&(!!timer||!!arm); },
+                 isTaken:function(){ return taken; } };
     window.addEventListener('resize',size);
     /* the page zoom settles after load, so keep the panels in step with the real width */
     if(window.ResizeObserver){
