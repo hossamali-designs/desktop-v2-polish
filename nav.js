@@ -384,8 +384,8 @@
       if(im&&opt.img){ im.removeAttribute('srcset'); im.setAttribute('src',opt.img); im.setAttribute('loading','lazy'); }
       if(im&&opt.alt) im.setAttribute('alt',opt.alt);
       var vw=b.querySelector('.pf-work-view'); if(vw) vw.textContent='View Project \u2197';
-      var open=(opt.open||src);
-      b.addEventListener('click',function(e){ e.preventDefault(); e.stopPropagation(); open.click(); });
+      var open=('open' in opt)?opt.open:src;
+      if(open) b.addEventListener('click',function(e){ e.preventDefault(); e.stopPropagation(); open.click(); });
       var wrap=document.createElement('div');
       wrap.className='pf-reveal pf-in';
       wrap.style.transitionDelay='0ms';
@@ -418,19 +418,26 @@
            already uses for that project rather than the Glow gallery it is
            modelled on */
         var careCard=newCard(glow,{
+          open:false,
           name:'Care',
           img:'./assets/opt/sw-care-radiance.webp',
           tag:'Advertising Campaigns \u00b7 Product Visuals',
           desc:'Body care campaign, Cavilo',
           alt:'Care body care campaign visual'
         });
+        /* a real link rather than a scripted popup: the card opens the Cavilo
+           case study in a new tab, and only that */
         var careBtn=careCard.querySelector('.pf-work-card');
-        if(careBtn){
-          careBtn.addEventListener('click',function(e){
-            e.preventDefault(); e.stopPropagation();
-            var view=document.querySelector('.pf-cav-view');
-            if(view&&view.href) window.open(view.href,'_blank','noopener');
-          });
+        var caseView=document.querySelector('.pf-cav-view');
+        if(careBtn&&caseView&&caseView.href){
+          var careLink=document.createElement('a');
+          careLink.className=careBtn.className;
+          careLink.setAttribute('aria-label','Open Care project');
+          careLink.href=caseView.href;
+          careLink.target='_blank';
+          careLink.rel='noopener noreferrer';
+          careLink.innerHTML=careBtn.innerHTML;
+          careBtn.parentNode.replaceChild(careLink,careBtn);
         }
         glowWrap.parentNode.insertBefore(careCard,glowWrap.nextSibling);
       }
