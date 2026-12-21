@@ -102,6 +102,15 @@
    C3 · Footer: back-to-top control
    Same line as the credit, same quiet tone, no new block.
    ------------------------------------------------------------------------- */
+/* the contact panel is absolutely positioned and painted over the footer line,
+   so the credit and the new link sat underneath it; lifting the footer above
+   the panel (and giving it a little air) makes both readable and clickable */
+footer.file-closing {
+  position: relative;
+  z-index: 7;
+  padding: 10px 0 14px;
+}
+
 .pf-backtop {
   display: inline-flex;
   align-items: center;
