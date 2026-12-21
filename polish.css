@@ -108,6 +108,9 @@ body .pf > section:has(.pf-about-grid) .pf-about-photo {
   transform: scale(1.06) !important;              /* a touch more presence ... */
   transform-origin: 20% 49% !important;           /* ... anchored on the subject */
 }
+body .pf > section:has(.pf-about-grid) .file-group-heading {
+  width: auto !important;                         /* the box was narrower than the 60px text */
+}
 body .pf > section:has(.pf-about-grid) .file-group-heading::before,
 body .pf > section:has(.pf-about-grid) .file-group-heading::after {
   font-size: 60px !important;                     /* the Level B size used everywhere else */
