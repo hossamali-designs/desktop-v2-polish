@@ -384,7 +384,8 @@
       if(im&&opt.img){ im.removeAttribute('srcset'); im.setAttribute('src',opt.img); im.setAttribute('loading','lazy'); }
       if(im&&opt.alt) im.setAttribute('alt',opt.alt);
       var vw=b.querySelector('.pf-work-view'); if(vw) vw.textContent='View Project \u2197';
-      b.addEventListener('click',function(e){ e.preventDefault(); e.stopPropagation(); src.click(); });
+      var open=(opt.open||src);
+      b.addEventListener('click',function(e){ e.preventDefault(); e.stopPropagation(); open.click(); });
       var wrap=document.createElement('div');
       wrap.className='pf-reveal pf-in';
       wrap.style.transitionDelay='0ms';
@@ -413,7 +414,11 @@
       var glow=cardNamed(/^Glow$/);
       var glowWrap=glow.closest('.pf-reveal')||glow;
       if(glowWrap.parentNode){
+        /* Care's work lives in the Cavilo project, so its card opens that
+           gallery rather than the Glow one it is modelled on */
+        var caviloCard=document.querySelector('.pf-work-stage .pf-work-card, .pf-work-featured .pf-work-card')||glow;
         glowWrap.parentNode.insertBefore(newCard(glow,{
+          open:caviloCard,
           name:'Care',
           img:'./assets/opt/sw-care-radiance.webp',
           tag:'Advertising Campaigns \u00b7 Product Visuals',
