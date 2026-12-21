@@ -138,11 +138,16 @@
     btn.type = 'button';
     dots.appendChild(btn);
 
+    /* "wanted" is the visitor's intent for automatic movement; the pointer or
+       the keyboard being inside the carousel holds it without changing that
+       intent, so the button keeps meaning the same thing under the cursor. */
+    var wanted = true;
+    var held = false;
+
     function paint() {
-      var playing = api.isPlaying();
-      btn.innerHTML = playing ? PAUSE : PLAY;
-      btn.setAttribute('aria-label', playing ? 'Pause automatic slide show' : 'Play automatic slide show');
-      btn.setAttribute('aria-pressed', playing ? 'false' : 'true');
+      btn.innerHTML = wanted ? PAUSE : PLAY;
+      btn.setAttribute('aria-label', wanted ? 'Pause automatic slide show' : 'Play automatic slide show');
+      btn.setAttribute('aria-pressed', wanted ? 'false' : 'true');
       var list = $$('.pf-cav-dot', dots);
       for (var i = 0; i < list.length; i++) {
         if (list[i].classList.contains('on')) list[i].setAttribute('aria-current', 'true');
@@ -151,18 +156,19 @@
     }
 
     btn.addEventListener('click', function () {
-      if (api.isPlaying()) api.pause(); else api.resume();
+      wanted = !wanted;
+      if (wanted) api.resume(); else api.pause();
       paint();
     });
 
-    /* pause while the pointer or the keyboard is inside the carousel, and pick
-       up again on the way out unless the visitor already took over manually */
-    var hovering = false;
-    function hold() { if (api.isPlaying()) { hovering = true; api.pause(); paint(); } }
+    function hold() {
+      held = true;
+      if (wanted && api.isPlaying()) api.pause();
+      paint();
+    }
     function release() {
-      if (!hovering) return;
-      hovering = false;
-      if (!api.isTaken()) api.resume();
+      held = false;
+      if (wanted && !api.isTaken()) api.resume();
       paint();
     }
     cav.addEventListener('pointerenter', hold);
@@ -172,15 +178,25 @@
       if (!cav.contains(e.relatedTarget)) release();
     });
 
-    /* the arrows and dots already stop the show for good, so keep the button
-       honest after one of them is used */
+    /* the arrows and the dots take over from the automatic movement for good,
+       exactly as they did before this control existed */
     cav.addEventListener('click', function (e) {
-      if (e.target.closest && e.target.closest('.pf-cav-btn,.pf-cav-dot')) setTimeout(paint, 30);
+      if (e.target.closest && e.target.closest('.pf-cav-btn,.pf-cav-dot')) {
+        wanted = false;
+        setTimeout(paint, 30);
+      }
     });
-    dots.addEventListener('click', function () { setTimeout(paint, 30); });
 
     paint();
-    var n = 0, iv = setInterval(function () { paint(); if (++n > 8) clearInterval(iv); }, 500);
+    /* the show only arms once the section is in front of the visitor, so the
+       label is refreshed when that happens */
+    if (window.IntersectionObserver) {
+      var io = new IntersectionObserver(function (es) {
+        for (var i = 0; i < es.length; i++) if (es[i].isIntersecting) { setTimeout(paint, 2600); }
+      }, { threshold: 0.2 });
+      io.observe(cav);
+    }
+    window.addEventListener('resize', paint);
   }
 
   /* ==========================================================================
