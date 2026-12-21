@@ -147,8 +147,14 @@
       }
     }
     cav.addEventListener('click', function () { setTimeout(mark, 30); });
+    /* the dots change class as the show advances, so follow them directly
+       instead of polling: whichever panel is showing is the current one */
+    var dotsBox = cav.querySelector('.pf-cav-dots');
+    if (dotsBox && window.MutationObserver) {
+      new MutationObserver(mark).observe(dotsBox, { subtree: true, attributes: true, attributeFilter: ['class'] });
+    }
     mark();
-    var n = 0, iv = setInterval(function () { mark(); if (++n > 8) clearInterval(iv); }, 500);
+    var n = 0, iv = setInterval(function () { mark(); if (++n > 20) clearInterval(iv); }, 500);
   }
 
   /* ==========================================================================
