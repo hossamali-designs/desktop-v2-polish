@@ -178,14 +178,13 @@
       if (!cav.contains(e.relatedTarget)) release();
     });
 
-    /* the arrows and the dots take over from the automatic movement for good,
-       exactly as they did before this control existed */
-    cav.addEventListener('click', function (e) {
-      if (e.target.closest && e.target.closest('.pf-cav-btn,.pf-cav-dot')) {
-        wanted = false;
-        setTimeout(paint, 30);
-      }
-    });
+    /* touching the carousel takes over from the automatic movement for good,
+       exactly as it did before this control existed, so the button offers to
+       start the show again rather than claiming it is still running */
+    cav.addEventListener('pointerdown', function () {
+      wanted = false;
+      setTimeout(paint, 0);
+    }, true);
 
     paint();
     /* the show only arms once the section is in front of the visitor, so the
