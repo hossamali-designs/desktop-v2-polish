@@ -111,48 +111,6 @@
 }
 
 /* ---------------------------------------------------------------------------
-   C3 · Footer: back-to-top control
-   Same line as the credit, same quiet tone, no new block.
-   ------------------------------------------------------------------------- */
-/* ---------------------------------------------------------------------------
-   C2 · Brands marquee: stand still when the visitor asked for less motion
-   (the edge fade and the hover pause already exist in the build)
-   ------------------------------------------------------------------------- */
-@media (prefers-reduced-motion: reduce) {
-  .pf-brandtrack { animation: none !important; }
-}
-
-/* ---------------------------------------------------------------------------
-   C3 · Footer: back-to-top control
-   Same line as the credit, same quiet tone, no new block.
-   ------------------------------------------------------------------------- */
-/* the contact panel is absolutely positioned and painted over the footer line,
-   so the credit and the new link sat underneath it; lifting the footer above
-   the panel (and giving it a little air) makes both readable and clickable */
-footer.file-closing {
-  position: relative;
-  z-index: 7;
-  padding: 10px 0 14px;
-}
-
-.pf-backtop {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-left: 18px;
-  color: var(--ds-ink-2, rgba(255, 255, 255, .6));
-  text-decoration: none;
-  border-bottom: 1px solid transparent;
-  transition: color .2s ease, border-color .2s ease;
-}
-.pf-backtop:hover,
-.pf-backtop:focus-visible {
-  color: #fff;
-  border-bottom-color: rgba(255, 45, 63, .9);
-}
-.pf-backtop svg { width: 11px; height: 11px; display: block; }
-
-/* ---------------------------------------------------------------------------
    C3b · Back to top: dedicated control, bottom-right of the Contact panel
    48x48, circular, black with a thin red border, red arrow that lifts on hover.
    ------------------------------------------------------------------------- */
