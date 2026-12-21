@@ -436,12 +436,17 @@
         /* a real link rather than a scripted popup: the card opens the Cavilo
            case study in a new tab, and only that */
         var careBtn=careCard.querySelector('.pf-work-card');
+        /* the carousel that owns .pf-cav-view renders after this runs, so the
+           case-study URL is resolved here with the site's own link as fallback
+           rather than leaving the card without a destination */
+        var CAV_CASE='https://www.behance.net/gallery/255011037/Hossam_Ali_Portfolio_2026';
         var caseView=document.querySelector('.pf-cav-view');
-        if(careBtn&&caseView&&caseView.href){
+        var caseHref=(caseView&&caseView.href)?caseView.href:CAV_CASE;
+        if(careBtn){
           var careLink=document.createElement('a');
           careLink.className=careBtn.className;
           careLink.setAttribute('aria-label','Open Care project');
-          careLink.href=caseView.href;
+          careLink.href=caseHref;
           careLink.target='_blank';
           careLink.rel='noopener noreferrer';
           careLink.innerHTML=careBtn.innerHTML;
