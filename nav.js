@@ -414,17 +414,25 @@
       var glow=cardNamed(/^Glow$/);
       var glowWrap=glow.closest('.pf-reveal')||glow;
       if(glowWrap.parentNode){
-        /* Care's work lives in the Cavilo project, so its card opens that
-           gallery rather than the Glow one it is modelled on */
-        var caviloCard=document.querySelector('.pf-work-stage .pf-work-card, .pf-work-featured .pf-work-card')||glow;
-        glowWrap.parentNode.insertBefore(newCard(glow,{
-          open:caviloCard,
+        /* Care is Cavilo work, so its card opens the Cavilo case study the site
+           already uses for that project rather than the Glow gallery it is
+           modelled on */
+        var careCard=newCard(glow,{
           name:'Care',
           img:'./assets/opt/sw-care-radiance.webp',
           tag:'Advertising Campaigns \u00b7 Product Visuals',
           desc:'Body care campaign, Cavilo',
           alt:'Care body care campaign visual'
-        }),glowWrap.nextSibling);
+        });
+        var careBtn=careCard.querySelector('.pf-work-card');
+        if(careBtn){
+          careBtn.addEventListener('click',function(e){
+            e.preventDefault(); e.stopPropagation();
+            var view=document.querySelector('.pf-cav-view');
+            if(view&&view.href) window.open(view.href,'_blank','noopener');
+          });
+        }
+        glowWrap.parentNode.insertBefore(careCard,glowWrap.nextSibling);
       }
     }
 
