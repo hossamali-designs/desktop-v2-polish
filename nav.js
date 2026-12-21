@@ -399,11 +399,19 @@
       var bothName=both.querySelector('.pf-work-name'); if(bothName) bothName.textContent='Dreem Fit';
       both.setAttribute('aria-label','Open Dreem Fit project');
       var bothDesc=both.querySelector('.pf-work-desc'); if(bothDesc) bothDesc.textContent='Fit pancake mix campaign';
+      /* each card carries its own brand's artwork, taken from his Drive
+         "MY work" folders: the Dreem Fit card uses the Dreem Fit pack shot */
+      var fitImg=both.querySelector('img');
+      if(fitImg){
+        fitImg.removeAttribute('srcset');
+        fitImg.setAttribute('src','./assets/drive-dreemfit-pancake.webp');
+        fitImg.setAttribute('alt','Dreem Fit pancake mix campaign visual');
+      }
       var dreemFit=cardNamed(/^Dreem Fit$/);
       if(dreemFit&&bothWrap.parentNode){
         bothWrap.parentNode.insertBefore(newCard(dreemFit,{
           name:'Dreem',
-          img:'./assets/ZPM7ZP2W.webp',
+          img:'./assets/drive-dreem-muffin.webp',
           desc:'Muffin mix campaign',
           alt:'Dreem muffin mix campaign visual'
         }),bothWrap);
@@ -420,7 +428,7 @@
         var careCard=newCard(glow,{
           open:false,
           name:'Care',
-          img:'./assets/opt/sw-care-radiance.webp',
+          img:'./assets/drive-care-bodycare.webp',
           tag:'Advertising Campaigns \u00b7 Product Visuals',
           desc:'Body care campaign, Cavilo',
           alt:'Care body care campaign visual'
