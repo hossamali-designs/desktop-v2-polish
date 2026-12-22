@@ -17,6 +17,9 @@
   #pre { position:fixed; inset:0; background:#000; z-index:999999; overflow:hidden; }
   /* nothing of the page paints until the film hands over */
   html.preopen body > *:not(#pre){ visibility:hidden !important; }
+  /* the static lockup must never paint: the film draws its own first frame */
+  html.preopen #pre #stage{ opacity:0; }
+  html.preopen #pre.playing #stage{ opacity:1; }
   #stage { position:absolute; inset:0; }
 
   /* the final horizontal lockup: mark on the left, wordmark on the right.
@@ -358,6 +361,7 @@ window.__ready=true;
     }
     if(RM.matches){ pre.classList.add('rm'); hold(); return; }
     if(typeof window.renderAt!=='function'){ close(); return; }
+    try{ window.renderAt(0); pre.classList.add('playing'); }catch(e){}
 
     var DUR=5700, HOLD=5000;
     function frame(now){
