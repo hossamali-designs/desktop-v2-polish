@@ -2525,7 +2525,7 @@ body .pf>section.file-group:has(.pf-about-grid){height:var(--pg,720px)!important
   position:absolute;top:0;left:0;width:100vw;height:1080px;min-height:100vh;z-index:0;
   pointer-events:none;
   background-color:#050000;
-  background-image:url(./assets/opt/hero-sky-4k.png?v=15892962);
+  background-image:url(./assets/opt/hero-sky-4k.webp);
   background-repeat:no-repeat;
   background-size:cover;
   background-position:center right;
