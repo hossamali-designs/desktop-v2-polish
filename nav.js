@@ -763,22 +763,25 @@ dressDreemCard('Care','./assets/care-p10.webp','Body care campaign, Cavilo','Car
     next.addEventListener('click',function(){ taken=true; go(idx+1); stopAuto(); });
     wrap.addEventListener('pointerdown',function(){ taken=true; stopAuto(); });
     wrap.addEventListener('touchstart',function(){ taken=true; stopAuto(); },{passive:true});
-    /* Dec 15 2026: the panels stand still until two seconds after the section is
-       in front of the visitor, then advance every five seconds as before. Nothing
-       starts on page load, so nobody arrives at the hero with the carousel
-       already mid-cycle. The arrows work from the first moment and still stop
-       the autoplay for good. */
-    function restart(force){
+    /* Dec 15 2026: nothing starts on page load, so nobody arrives at the hero
+       with the carousel already mid-cycle. Dec 22 2026: the moment the section
+       is in front of the visitor the panels start moving, then advance every
+       three seconds. The arrows work from the first moment and still stop the
+       autoplay for good. */
+    function restart(force,now){
       if(taken) return;
       /* reduced motion: never start by itself; a visitor can still press play */
       if(!force && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       stopAuto();
-      arm=setTimeout(function(){
-        arm=null;
+      function begin(){
         if(taken) return;
         go(idx+1);
         timer=setInterval(function(){ go(idx+1); },3000);
-      },2000);
+      }
+      /* in view: the show moves straight away with no idle beat first; a resume
+         after a hover or a focus visit keeps its short pause on the way out */
+      if(now){ begin(); return; }
+      arm=setTimeout(function(){ arm=null; begin(); },2000);
     }
     /* the polish layer builds the play/pause control from this API */
     wrap.__cav={ pause:stopAuto, resume:function(){ taken=false; restart(true); },
@@ -794,7 +797,7 @@ dressDreemCard('Care','./assets/care-p10.webp','Body care campaign, Cavilo','Car
     /* the clock starts when the section first comes into view, not on load */
     (function(){
       var sec=wrap.closest('section')||wrap, armed=false;
-      function armAuto(){ if(armed) return; armed=true; restart(); }
+      function armAuto(){ if(armed) return; armed=true; restart(false,true); }
       if(!window.IntersectionObserver){ armAuto(); return; }
       var io=new IntersectionObserver(function(es){
         for(var i=0;i<es.length;i++){ if(es[i].isIntersecting){ io.disconnect(); armAuto(); break; } }
