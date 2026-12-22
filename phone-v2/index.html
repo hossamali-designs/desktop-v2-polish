@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" class="preopen">
+<html lang="en" class="preopen preboot">
 <head>
 <meta charset="utf-8">
 <style>/* the canvas is black before anything else loads */
@@ -20,7 +20,8 @@ html,body{background:#000;margin:0}
      ============================================================ */
   #pre { position:fixed; inset:0; background:#000; z-index:999999; overflow:hidden; }
   /* nothing of the page paints until the film hands over */
-  html.preopen body > *:not(#pre){ visibility:hidden !important; }
+  /* hidden only until the film draws its first frame, then the real page renders under the overlay */
+  html.preboot body > *:not(#pre){ visibility:hidden !important; }
   /* the static lockup must never paint: the film draws its own first frame */
   html.preopen #pre #stage{ opacity:0; }
   html.preopen #pre.playing #stage{ opacity:1; }
@@ -339,7 +340,7 @@ window.__ready=true;
     var pre=document.getElementById('pre');
     if(!pre) return;
     var RM=window.matchMedia('(prefers-reduced-motion: reduce)');
-    function drop(){ if(pre&&pre.parentNode) pre.parentNode.removeChild(pre); document.documentElement.classList.remove('preopen'); if(!location.hash){ try{ window.scrollTo(0,0); }catch(e){} } }
+    function drop(){ if(pre&&pre.parentNode) pre.parentNode.removeChild(pre); document.documentElement.classList.remove('preopen'); document.documentElement.classList.remove('preboot'); if(!location.hash){ try{ window.scrollTo(0,0); }catch(e){} } }
     /* TEMPORARY viewing setting: the animation plays on every load, refresh
        included, so he can judge it. The once-per-session gate goes back in
        before the site is shared. */
@@ -365,7 +366,7 @@ window.__ready=true;
     }
     if(RM.matches){ pre.classList.add('rm'); hold(); return; }
     if(typeof window.renderAt!=='function'){ close(); return; }
-    try{ window.renderAt(0); pre.classList.add('playing'); }catch(e){}
+    try{ window.renderAt(0); pre.classList.add('playing'); document.documentElement.classList.remove('preboot'); }catch(e){}
     /* decode the header logo while the film plays, so it is painted the instant the page appears */
     try{ [].forEach.call(document.querySelectorAll('img.logo'), function(i){ if(i.decode) i.decode(); }); }catch(e){}
 
