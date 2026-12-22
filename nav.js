@@ -405,7 +405,7 @@
       c.setAttribute('aria-label','Open '+name+' project');
       return c;
     }
-    dressDreemCard('Dreem','./assets/dreem-2png.webp','Muffin mix campaign','Dreem muffin mix campaign visual');
+    dressDreemCard('Dreem','./assets/dreem-post9.webp','Pancake mix campaign','Dreem pancake mix campaign visual');
     dressDreemCard('Dreem Fit','./assets/dreemfit-photo3.webp','Fit pancake mix campaign','Dreem Fit pancake mix campaign visual');
 dressDreemCard('Care','./assets/care-p10.webp','Body care campaign, Cavilo','Care body care campaign visual');
 
@@ -777,7 +777,7 @@ dressDreemCard('Care','./assets/care-p10.webp','Body care campaign, Cavilo','Car
         arm=null;
         if(taken) return;
         go(idx+1);
-        timer=setInterval(function(){ go(idx+1); },5000);
+        timer=setInterval(function(){ go(idx+1); },3000);
       },2000);
     }
     /* the polish layer builds the play/pause control from this API */
