@@ -407,44 +407,7 @@
     }
     dressDreemCard('Dreem','./assets/dreem-2png.webp','Muffin mix campaign','Dreem muffin mix campaign visual');
     dressDreemCard('Dreem Fit','./assets/dreemfit-photo3.webp','Fit pancake mix campaign','Dreem Fit pancake mix campaign visual');
-
-    if(!cardNamed(/^Care$/)&&cardNamed(/^Glow$/)){
-      var glow=cardNamed(/^Glow$/);
-      var glowWrap=glow.closest('.pf-reveal')||glow;
-      if(glowWrap.parentNode){
-        /* Care is Cavilo work, so its card opens the Cavilo case study the site
-           already uses for that project rather than the Glow gallery it is
-           modelled on */
-        var careCard=newCard(glow,{
-          open:false,
-          name:'Care',
-          img:'./assets/drive-care-bodycare.webp',
-          tag:'Advertising Campaigns \u00b7 Product Visuals',
-          desc:'Body care campaign, Cavilo',
-          alt:'Care body care campaign visual'
-        });
-        /* a real link rather than a scripted popup: the card opens the Cavilo
-           case study in a new tab, and only that */
-        var careBtn=careCard.querySelector('.pf-work-card');
-        /* the carousel that owns .pf-cav-view renders after this runs, so the
-           case-study URL is resolved here with the site's own link as fallback
-           rather than leaving the card without a destination */
-        var CAV_CASE='https://www.behance.net/gallery/255011037/Hossam_Ali_Portfolio_2026';
-        var caseView=document.querySelector('.pf-cav-view');
-        var caseHref=(caseView&&caseView.href)?caseView.href:CAV_CASE;
-        if(careBtn){
-          var careLink=document.createElement('a');
-          careLink.className=careBtn.className;
-          careLink.setAttribute('aria-label','Open Care project');
-          careLink.href=caseHref;
-          careLink.target='_blank';
-          careLink.rel='noopener noreferrer';
-          careLink.innerHTML=careBtn.innerHTML;
-          careBtn.parentNode.replaceChild(careLink,careBtn);
-        }
-        glowWrap.parentNode.insertBefore(careCard,glowWrap.nextSibling);
-      }
-    }
+dressDreemCard('Care','./assets/care-p10.webp','Body care campaign, Cavilo','Care body care campaign visual');
 
     /* page one in the order he set: Pura Dor, Sleek, Care / Dreem, Wonder,
        Ahlawy Dueto. Everything else keeps the order it already had. */
