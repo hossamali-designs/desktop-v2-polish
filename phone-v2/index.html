@@ -338,7 +338,7 @@ window.__ready=true;
     var pre=document.getElementById('pre');
     if(!pre) return;
     var RM=window.matchMedia('(prefers-reduced-motion: reduce)');
-    function drop(){ if(pre&&pre.parentNode) pre.parentNode.removeChild(pre); document.documentElement.classList.remove('preopen'); }
+    function drop(){ if(pre&&pre.parentNode) pre.parentNode.removeChild(pre); document.documentElement.classList.remove('preopen'); if(!location.hash){ try{ window.scrollTo(0,0); }catch(e){} } }
     /* TEMPORARY viewing setting: the animation plays on every load, refresh
        included, so he can judge it. The once-per-session gate goes back in
        before the site is shared. */
@@ -1267,7 +1267,7 @@ window.__ready=true;
   function val(id){ var e=document.getElementById(id); return e? e.value.trim() : ''; }
   function picked(sel){ return [].slice.call(document.querySelectorAll(sel+' .opt.on')).map(function(o){ return o.getAttribute('data-v'); }); }
 
-  function show(n){
+  function show(n,noScroll){
     cur=n;
     steps.forEach(function(s,i){ s.classList.toggle('on', i===n-1); });
     dots.forEach(function(d,i){ d.classList.toggle('on', i<=n-1); });
@@ -1275,7 +1275,7 @@ window.__ready=true;
     back.hidden = (n===1);
     label.textContent = (n===total) ? 'Send via WhatsApp' : 'Next Step';
     ok.hidden = true;
-    wiz.scrollIntoView({behavior:'smooth', block:'start'});
+    if(!noScroll) wiz.scrollIntoView({behavior:'smooth', block:'start'});
   }
 
   [].slice.call(document.querySelectorAll('#wopts .opt')).forEach(function(t){
@@ -1324,7 +1324,7 @@ window.__ready=true;
 
   next.addEventListener('click',go);
   back.addEventListener('click',function(){ if(cur>1) show(cur-1); });
-  show(1);
+  show(1,true);   /* first paint: never scroll the page away from the hero */
 })();
 </script>
 <script>
