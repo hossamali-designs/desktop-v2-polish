@@ -405,8 +405,8 @@
       c.setAttribute('aria-label','Open '+name+' project');
       return c;
     }
-    dressDreemCard('Dreem','./assets/drive-dreem-muffin.webp','Muffin mix campaign','Dreem muffin mix campaign visual');
-    dressDreemCard('Dreem Fit','./assets/drive-dreemfit-pancake.webp','Fit pancake mix campaign','Dreem Fit pancake mix campaign visual');
+    dressDreemCard('Dreem','./assets/dreem-2png.webp','Muffin mix campaign','Dreem muffin mix campaign visual');
+    dressDreemCard('Dreem Fit','./assets/dreemfit-photo3.webp','Fit pancake mix campaign','Dreem Fit pancake mix campaign visual');
 
     if(!cardNamed(/^Care$/)&&cardNamed(/^Glow$/)){
       var glow=cardNamed(/^Glow$/);
