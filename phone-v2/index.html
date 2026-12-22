@@ -326,6 +326,58 @@ window.renderAt=renderAt;
 window.__ready=true;
 
 </script>
+<script>
+/* ---- preloader: his approved animation, once per session ---- */
+  (function(){
+    var pre=document.getElementById('pre');
+    if(!pre) return;
+    var RM=window.matchMedia('(prefers-reduced-motion: reduce)');
+    function drop(){ if(pre&&pre.parentNode) pre.parentNode.removeChild(pre); document.documentElement.classList.remove('preopen'); }
+    /* TEMPORARY viewing setting: the animation plays on every load, refresh
+       included, so he can judge it. The once-per-session gate goes back in
+       before the site is shared. */
+    document.documentElement.classList.add('preopen');
+
+    var ready=false, finished=false, exitAt=null, t0=null, raf=null, ran=false;
+    function pageReady(){ ready=true; }
+    if(document.readyState==='complete'){ pageReady(); }
+    else { window.addEventListener('load', pageReady, {once:true}); }
+    /* never trap the page: whatever happens, the overlay leaves */
+    window.setTimeout(pageReady, 8000);
+
+    function close(){
+      if(finished) return; finished=true;
+      if(raf) cancelAnimationFrame(raf);
+      document.documentElement.classList.remove('preopen');
+      pre.classList.add('fadeout');
+      window.setTimeout(drop, 320);
+    }
+    function hold(){
+      /* reduced motion: no animation, just a quiet fade */
+      if(ready){ close(); } else { window.setTimeout(function(){ close(); }, 1200); }
+    }
+    if(RM.matches){ pre.classList.add('rm'); hold(); return; }
+    if(typeof window.renderAt!=='function'){ close(); return; }
+
+    var DUR=5700, HOLD=5000;
+    function frame(now){
+      if(t0===null) t0=now;
+      var el=now-t0;
+      try{
+        if(exitAt===null){
+          window.renderAt(Math.min(el,HOLD));
+          if(el>=HOLD) exitAt=now;
+        } else {
+          var e=HOLD+(now-exitAt);
+          window.renderAt(Math.min(e,DUR));
+          if(e>=DUR){ ran=true; close(); return; }
+        }
+      }catch(err){ close(); return; }
+      raf=requestAnimationFrame(frame);
+    }
+    raf=requestAnimationFrame(frame);
+  })();
+</script>
 <main class="stage">
 <header class="site-head">
   <img decoding="async" class="logo" src="/preview/p1/assets/CBMMQXMF.png" alt="Hossam Ali Designs">
@@ -942,56 +994,7 @@ window.__ready=true;
     document.addEventListener('visibilitychange',function(){ if(document.hidden) setActive(null); });
   })();
 
-  /* ---- preloader: his approved animation, once per session ---- */
-  (function(){
-    var pre=document.getElementById('pre');
-    if(!pre) return;
-    var RM=window.matchMedia('(prefers-reduced-motion: reduce)');
-    function drop(){ if(pre&&pre.parentNode) pre.parentNode.removeChild(pre); document.documentElement.classList.remove('preopen'); }
-    /* TEMPORARY viewing setting: the animation plays on every load, refresh
-       included, so he can judge it. The once-per-session gate goes back in
-       before the site is shared. */
-    document.documentElement.classList.add('preopen');
-
-    var ready=false, finished=false, exitAt=null, t0=null, raf=null, ran=false;
-    function pageReady(){ ready=true; }
-    if(document.readyState==='complete'){ pageReady(); }
-    else { window.addEventListener('load', pageReady, {once:true}); }
-    /* never trap the page: whatever happens, the overlay leaves */
-    window.setTimeout(pageReady, 8000);
-
-    function close(){
-      if(finished) return; finished=true;
-      if(raf) cancelAnimationFrame(raf);
-      document.documentElement.classList.remove('preopen');
-      pre.classList.add('fadeout');
-      window.setTimeout(drop, 320);
-    }
-    function hold(){
-      /* reduced motion: no animation, just a quiet fade */
-      if(ready){ close(); } else { window.setTimeout(function(){ close(); }, 1200); }
-    }
-    if(RM.matches){ pre.classList.add('rm'); hold(); return; }
-    if(typeof window.renderAt!=='function'){ close(); return; }
-
-    var DUR=5700, HOLD=5000;
-    function frame(now){
-      if(t0===null) t0=now;
-      var el=now-t0;
-      try{
-        if(exitAt===null){
-          window.renderAt(Math.min(el,HOLD));
-          if(el>=HOLD) exitAt=now;
-        } else {
-          var e=HOLD+(now-exitAt);
-          window.renderAt(Math.min(e,DUR));
-          if(e>=DUR){ ran=true; close(); return; }
-        }
-      }catch(err){ close(); return; }
-      raf=requestAnimationFrame(frame);
-    }
-    raf=requestAnimationFrame(frame);
-  })();
+  /* preloader driver moved to the top of the body so the film starts at once */
 })();
 </script>
 
