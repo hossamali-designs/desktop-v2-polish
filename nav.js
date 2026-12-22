@@ -393,30 +393,20 @@
       return wrap;
     }
 
-    var both=cardNamed(/^Dreem\s*&\s*Dreem Fit$/);
-    if(both&&!cardNamed(/^Dreem$/)){
-      var bothWrap=both.closest('.pf-reveal')||both;
-      var bothName=both.querySelector('.pf-work-name'); if(bothName) bothName.textContent='Dreem Fit';
-      both.setAttribute('aria-label','Open Dreem Fit project');
-      var bothDesc=both.querySelector('.pf-work-desc'); if(bothDesc) bothDesc.textContent='Fit pancake mix campaign';
-      /* each card carries its own brand's artwork, taken from his Drive
-         "MY work" folders: the Dreem Fit card uses the Dreem Fit pack shot */
-      var fitImg=both.querySelector('img');
-      if(fitImg){
-        fitImg.removeAttribute('srcset');
-        fitImg.setAttribute('src','./assets/drive-dreemfit-pancake.webp');
-        fitImg.setAttribute('alt','Dreem Fit pancake mix campaign visual');
-      }
-      var dreemFit=cardNamed(/^Dreem Fit$/);
-      if(dreemFit&&bothWrap.parentNode){
-        bothWrap.parentNode.insertBefore(newCard(dreemFit,{
-          name:'Dreem',
-          img:'./assets/drive-dreem-muffin.webp',
-          desc:'Muffin mix campaign',
-          alt:'Dreem muffin mix campaign visual'
-        }),bothWrap);
-      }
+    /* Dreem and Dreem Fit are two projects in the data, each with its own
+       gallery of its own brand's images. The cards only need the artwork from
+       his Drive folders and the campaign line. */
+    function dressDreemCard(name,img,desc,alt){
+      var c=cardNamed(new RegExp('^'+name+'$'));
+      if(!c) return null;
+      var im=c.querySelector('img');
+      if(im){ im.removeAttribute('srcset'); im.setAttribute('src',img); im.setAttribute('loading','lazy'); im.setAttribute('alt',alt); }
+      var ds=c.querySelector('.pf-work-desc'); if(ds) ds.textContent=desc;
+      c.setAttribute('aria-label','Open '+name+' project');
+      return c;
     }
+    dressDreemCard('Dreem','./assets/drive-dreem-muffin.webp','Muffin mix campaign','Dreem muffin mix campaign visual');
+    dressDreemCard('Dreem Fit','./assets/drive-dreemfit-pancake.webp','Fit pancake mix campaign','Dreem Fit pancake mix campaign visual');
 
     if(!cardNamed(/^Care$/)&&cardNamed(/^Glow$/)){
       var glow=cardNamed(/^Glow$/);
@@ -455,6 +445,19 @@
         glowWrap.parentNode.insertBefore(careCard,glowWrap.nextSibling);
       }
     }
+
+    /* page one in the order he set: Pura Dor, Sleek, Care / Dreem, Wonder,
+       Ahlawy Dueto. Everything else keeps the order it already had. */
+    (function(){
+      var want=['Pura Dor','Sleek','Care','Dreem','Wonder','Ahlawy Dueto'];
+      var nameOf=function(w){ var n=w.querySelector('.pf-work-name'); return n?n.textContent.replace(/\s+/g,' ').trim():''; };
+      var cells=[].slice.call(grid.children);
+      var first=[], rest=[];
+      cells.forEach(function(w){ var nm=nameOf(w); if(want.indexOf(nm)>-1) first.push({nm:nm,w:w}); else rest.push(w); });
+      if(first.length!==want.length) return;
+      first.sort(function(a,b){ return want.indexOf(a.nm)-want.indexOf(b.nm); });
+      first.map(function(o){ return o.w; }).concat(rest).forEach(function(w){ grid.appendChild(w); });
+    })();
 
     var cards=[].slice.call(grid.querySelectorAll('.pf-work-card'));
     /* Dec 22 2026: he took Matrix Cola out of the collection, so the grid holds
